@@ -21,12 +21,12 @@ export function mixColor(color: string, background: string, amount: number): str
   return '#' + rgb(background).map((value, index) => Math.round(value + (foreground[index] - value) * amount).toString(16).padStart(2, '0')).join('');
 }
 
-export function Page({ children, floating }: React.PropsWithChildren<{ floating?: React.ReactNode }>) {
+export function Page({ children, floating, scrollable = true, wide = false }: React.PropsWithChildren<{ floating?: React.ReactNode; scrollable?: boolean; wide?: boolean }>) {
   const { colors, dark } = useUI();
   return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
     <LinearGradient pointerEvents="none" colors={dark ? ['#283746', '#1B1E27', '#151519'] : ['#DDE5ED', '#EFF0F3', '#F4F3F0']} style={styles.backdrop} />
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page, floating ? { paddingBottom: 110 } : undefined]}>{children}</ScrollView>
-    {floating && <View pointerEvents="box-none" style={styles.floating}>{floating}</View>}
+    {scrollable ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page, floating ? { paddingBottom: 110 } : undefined]}>{children}</ScrollView> : <View style={[styles.page, { flex: 1, maxWidth: wide ? 1100 : 680, padding: 12, paddingBottom: 8, gap: 10 }]}>{children}</View>}
+    {floating && <View pointerEvents="box-none" style={[styles.floating, wide ? { maxWidth: 1100 } : undefined]}>{floating}</View>}
   </SafeAreaView>;
 }
 

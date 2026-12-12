@@ -6,7 +6,7 @@ Date : 12 décembre 2026. Branche : `codex/lifeflow-calendar`.
 
 - TypeScript strict : réussi.
 - Lint Expo : réussi.
-- Tests automatisés : 18 réussis, couvrant dates, années bissextiles, changements de jour en Europe/Paris, chevauchements, modification sans doublon, validation du stockage, erreurs de lecture/écriture, concurrence avec le chargement initial, semaines, grilles mensuelles, compatibilité des anciennes couleurs et exemples localisés.
+- Tests automatisés : 25 réussis, couvrant dates, années bissextiles, changements de jour en Europe/Paris, chevauchements, modification sans doublon, validation du stockage, erreurs de lecture/écriture, concurrence avec le chargement initial, semaines, grilles mensuelles, compatibilité des anciennes couleurs, exemples localisés, positions horaires, réutilisation des colonnes, chaînes de chevauchements, durées visuelles minimales et aperçus avec débordement.
 - Expo Doctor : 21 contrôles réussis sur 21.
 - Export des bundles Web, Android et iOS : réussi.
 
@@ -29,7 +29,7 @@ Essais réalisés sur l’export Web local, avec une fenêtre standard et un aff
 
 ## Vues Semaine et Mois
 
-- Quatre vues disponibles : Jour, Semaine, Mois et Agenda, avec disposition sur deux rangées en affichage mobile.
+- Quatre vues disponibles : Jour, Semaine, Mois et Agenda ; les onglets passent sur deux rangées avec le texte agrandi.
 - Sélection du 18 décembre dans la grille, création d’un rendez-vous et retour à la vue Mois avec le compteur mis à jour.
 - Aperçu du rendez-vous dans la semaine du 14 au 20 décembre ; absence de ce rendez-vous dans la semaine suivante.
 - Ouverture de la journée du 18 décembre depuis la vue Semaine.
@@ -51,6 +51,20 @@ Essais réalisés sur l’export Web local, avec une fenêtre standard et un aff
 - Le bouton flottant ouvre un formulaire vide à la date sélectionnée ; annuler conserve le calendrier.
 - La journée exemple est signalée dans l’interface et reste indépendante du stockage jusqu’à un enregistrement explicite.
 - Aucun message d’erreur ou d’avertissement observé dans la console pendant ces essais.
+
+## Grille horaire et aperçus colorés
+
+- Contrôle des sept colonnes et de l’alignement des en-têtes à 320 × 740 et 390 × 844 pixels, y compris la colonne du dimanche avec la barre de défilement du navigateur.
+- Blocs placés selon leurs heures de début et de fin ; deux exemples en chevauchement restent accessibles côte à côte.
+- Zoom horizontal centré sur le jour sélectionné, titres lisibles et en-tête synchronisé au défilement.
+- Ouverture et fermeture d’une fiche complète avec titre, date, heures, lieu et avertissement de chevauchement.
+- Appui sur dimanche 13 décembre à 13 h : formulaire prérempli de 13 h à 14 h ; enregistrement puis retour à la semaine autour de cet horaire.
+- Rechargement complet puis ouverture et édition du rendez-vous enregistré ; suppression du seul rendez-vous de test après confirmation.
+- Alternative Semaine en liste, navigation vers la semaine suivante et affichage des exemples futurs.
+- Pastilles colorées et compteur de débordement dans le mois sur téléphone ; petits titres dans les cases du mois à 1280 × 900 pixels.
+- Les exemples restent fictifs et ne se mélangent pas aux événements réellement enregistrés.
+- Aucun message d’erreur ou d’avertissement observé dans la console pendant ces essais.
+- Ces nouveaux parcours ont été vérifiés en français et thème sombre sur Web ; les nouveaux contrôles doivent encore être essayés en anglais, en thème clair et sur appareils natifs.
 
 ## Contrôles natifs restant à réaliser
 

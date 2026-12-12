@@ -3,16 +3,17 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Button, Heading, Notice, Page, styles, useUI } from '../components/ui';
-import { conflicts, EVENT_COLORS, isDate, localDateKey, upsertEvent, validateDraft } from '../domain/calendar';
+import { conflicts, EVENT_COLORS, isDate, isTime, localDateKey, upsertEvent, validateDraft } from '../domain/calendar';
 import type { EventDraft } from '../domain/calendar';
 import { isCalendarView } from '../domain/views';
-import { exampleEvents } from '../domain/examples';
+import { exampleTemplate } from '../domain/examples';
+import { minuteTime, timeMinutes } from '../domain/timeline';
 import type { TranslationKey } from '../i18n/translations';
 import { useApp } from '../state/AppProvider';
 
 export default function EventScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; date?: string; view?: string; example?: string }>();
+  const params = useLocalSearchParams<{ id?: string; date?: string; view?: string; example?: string; start?: string }>();
   const returnView = isCalendarView(params.view) ? params.view : 'day';
   const { data, update, busy } = useApp();
   const { t, colors } = useUI();
@@ -21,8 +22,9 @@ export default function EventScreen() {
   const [draft, setDraft] = useState<EventDraft>(() => {
     if (existing) return existing;
     const date = params.date && isDate(params.date) ? params.date : localDateKey();
-    const template = params.example && /^example-[0-4]$/.test(params.example) ? exampleEvents(date, data.preferences.language).find((event) => event.id === params.example) : undefined;
-    return template ?? { title: '', date, start: '09:00', end: '10:00', location: '', color: EVENT_COLORS[0] };
+    const template = exampleTemplate(params.example, date, data.preferences.language);
+    const start = params.start && isTime(params.start) && params.start < '23:59' ? params.start : '09:00';
+    return template ?? { title: '', date, start, end: minuteTime(timeMinutes(start) + 60), location: '', color: EVENT_COLORS[0] };
   });
   const [error, setError] = useState<TranslationKey | null>(null);
   const [confirmation, setConfirmation] = useState<'conflict' | 'delete' | null>(null);
@@ -38,7 +40,7 @@ export default function EventScreen() {
     setError(null);
     try {
       await update((snapshot) => ({ ...snapshot, events: upsertEvent(snapshot.events, { ...draft, id: eventId, origin: 'personal' }) }));
-      router.replace({ pathname: '/', params: { date: draft.date, view: returnView } });
+      router.replace({ pathname: '/', params: { date: draft.date, view: returnView, focus: draft.start } });
     } catch { setError('saveError'); setConfirmation(null); }
     finally { actionInFlight.current = false; }
   }
@@ -48,7 +50,7 @@ export default function EventScreen() {
     actionInFlight.current = true;
     try {
       await update((snapshot) => ({ ...snapshot, events: snapshot.events.filter((event) => event.id !== eventId) }));
-      router.replace({ pathname: '/', params: { date: existing?.date ?? localDateKey(), view: returnView } });
+      router.replace({ pathname: '/', params: { date: existing?.date ?? localDateKey(), view: returnView, focus: existing?.start } });
     } catch { setError('saveError'); setConfirmation(null); }
     finally { actionInFlight.current = false; }
   }

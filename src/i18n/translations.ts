@@ -25,7 +25,7 @@ const fr = {
   previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', thisWeek: 'Cette semaine', thisMonth: 'Ce mois-ci',
   weekHint: 'Sélectionnez une journée pour ouvrir son planning.', monthHint: 'Choisissez un jour pour voir ses rendez-vous ci-dessous.',
   noEvents: 'Aucun rendez-vous', selectedDay: 'Journée sélectionnée', openDay: 'Ouvrir la vue Jour',
-  calendarLegend: 'Le nombre sous la date indique les rendez-vous. Le contour repère aujourd’hui.',
+  calendarLegend: 'Les pastilles reprennent la couleur des rendez-vous. Sélectionne une date pour voir le détail.',
   moreEvents: 'autres rendez-vous',
   calendarScrollHint: 'Faites défiler la grille horizontalement pour voir tous les jours.',
   hello: 'Bonjour', greeting: 'Bonjour,', greetingSubtitle: 'voici ton planning du jour',
@@ -39,6 +39,10 @@ const fr = {
   showExample: 'Découvrir une journée exemple', hideExample: 'Revenir à mon planning', exampleLabel: 'JOURNÉE EXEMPLE',
   exampleHint: 'Ces rendez-vous sont fictifs. Appuie sur une carte pour en créer un à partir de cet exemple.',
   makeFromExample: 'Créer à partir de cet exemple', timeline: 'Le fil de ta journée',
+  timeGrid: 'Grille', listView: 'Liste', zoomWeek: 'Agrandir les colonnes', fitWeek: 'Afficher les sept jours',
+  gridHint: 'Appuie sur un bloc pour le détail. Agrandis les colonnes pour mieux lire les chevauchements.',
+  currentTime: 'Heure actuelle', eventDetails: 'Détail du rendez-vous', examplesCalendar: 'CALENDRIER EXEMPLE',
+  addAtTime: 'Ajouter à cet horaire', moreEvent: 'autre rendez-vous',
 };
 const en: Record<keyof typeof fr, string> = {
   tagline: 'A little space for your day.', home: 'My schedule', settings: 'Settings', day: 'Day', agenda: 'Agenda',
@@ -65,7 +69,7 @@ const en: Record<keyof typeof fr, string> = {
   previousMonth: 'Previous month', nextMonth: 'Next month', thisWeek: 'This week', thisMonth: 'This month',
   weekHint: 'Select a day to open its schedule.', monthHint: 'Choose a day to see its events below.',
   noEvents: 'No events', selectedDay: 'Selected day', openDay: 'Open day view',
-  calendarLegend: 'The number below a date shows its events. The outline marks today.',
+  calendarLegend: 'Dots use each event’s colour. Select a date to see its details.',
   moreEvents: 'more events',
   calendarScrollHint: 'Scroll the grid horizontally to see every day.',
   hello: 'Hello', greeting: 'Hello,', greetingSubtitle: 'here’s your plan for the day',
@@ -79,6 +83,10 @@ const en: Record<keyof typeof fr, string> = {
   showExample: 'Explore an example day', hideExample: 'Back to my schedule', exampleLabel: 'EXAMPLE DAY',
   exampleHint: 'These events are examples. Tap a card to create an event based on it.',
   makeFromExample: 'Create from this example', timeline: 'The flow of your day',
+  timeGrid: 'Grid', listView: 'List', zoomWeek: 'Enlarge columns', fitWeek: 'Show all seven days',
+  gridHint: 'Tap a block for details. Enlarge the columns to read overlapping events more easily.',
+  currentTime: 'Current time', eventDetails: 'Event details', examplesCalendar: 'EXAMPLE CALENDAR',
+  addAtTime: 'Add at this time', moreEvent: 'more event',
 };
 export type TranslationKey = keyof typeof fr;
 export const translate = (language: Language, key: TranslationKey): string => (language === 'fr' ? fr : en)[key];

@@ -5,23 +5,28 @@ import { AppState, Pressable, Text, TextInput, useWindowDimensions, View } from 
 import { MonthOverview, WeekOverview } from '../components/CalendarOverviews';
 import { DiscoveryCard } from '../components/DiscoveryCard';
 import { EventCard } from '../components/EventCard';
+import { EventDots } from '../components/EventPreviews';
+import { WeekTimeGrid } from '../components/WeekTimeGrid';
 import { Button, FloatingAdd, IconButton, Notice, Page, styles, useUI } from '../components/ui';
-import { addDays, isDate, localDateKey } from '../domain/calendar';
-import { exampleEvents } from '../domain/examples';
+import { addDays, isDate, isTime, localDateKey } from '../domain/calendar';
+import type { CalendarEvent } from '../domain/calendar';
+import { exampleSchedule } from '../domain/examples';
+import { eventsByDate } from '../domain/previews';
 import { addMonths, isCalendarView, periodEvents, weekDates } from '../domain/views';
 import type { CalendarView } from '../domain/views';
 import { useApp } from '../state/AppProvider';
 import { displayDate, eventCount, longDate, monthTitle, shortDay } from '../utils/format';
 
 export default function HomeScreen() {
-  const params = useLocalSearchParams<{ date?: string; view?: string; preview?: string }>();
+  const params = useLocalSearchParams<{ date?: string; view?: string; preview?: string; focus?: string }>();
   const initialDate = params.date && isDate(params.date) ? params.date : undefined;
   const initialView = isCalendarView(params.view) ? params.view : 'day';
   const initialPreview = params.preview === '1';
-  return <CalendarScreen key={`${initialDate ?? 'today'}:${initialView}:${initialPreview}`} initialDate={initialDate} initialView={initialView} initialPreview={initialPreview} />;
+  const focusStart = params.focus && isTime(params.focus) ? params.focus : undefined;
+  return <CalendarScreen key={`${initialDate ?? 'today'}:${initialView}:${initialPreview}:${focusStart}`} initialDate={initialDate} initialView={initialView} initialPreview={initialPreview} focusStart={focusStart} />;
 }
 
-function CalendarScreen({ initialDate, initialView, initialPreview }: { initialDate?: string; initialView: CalendarView; initialPreview: boolean }) {
+function CalendarScreen({ initialDate, initialView, initialPreview, focusStart }: { initialDate?: string; initialView: CalendarView; initialPreview: boolean; focusStart?: string }) {
   const router = useRouter();
   const { data } = useApp();
   const { colors, preferences, t } = useUI();
@@ -33,6 +38,9 @@ function CalendarScreen({ initialDate, initialView, initialPreview }: { initialD
   const [dateInput, setDateInput] = useState(selected);
   const [dateError, setDateError] = useState(false);
   const [showExamples, setShowExamples] = useState(initialPreview);
+  const [weekMode, setWeekMode] = useState<'grid' | 'list'>('grid');
+  const [weekZoom, setWeekZoom] = useState(false);
+  const isWeekGrid = view === 'week' && weekMode === 'grid';
   useEffect(() => {
     const refresh = () => {
       const next = localDateKey();
@@ -44,17 +52,17 @@ function CalendarScreen({ initialDate, initialView, initialPreview }: { initialD
     return () => { listener.remove(); clearInterval(interval); };
   }, [today]);
 
-  const period = periodEvents(data.events, view, selected, today);
-  const isExample = view === 'day' && showExamples && period.length === 0;
+  const isExample = showExamples && data.events.length === 0;
+  const calendarEvents = isExample ? exampleSchedule(today, preferences.language) : data.events;
+  const period = periodEvents(calendarEvents, view, selected, today);
   const greetingName = preferences.displayName || (isExample ? 'Louis' : '');
-  const visible = isExample ? exampleEvents(selected, preferences.language) : view === 'month' ? period.filter((event) => event.date === selected) : period;
+  const visible = view === 'month' ? period.filter((event) => event.date === selected) : period;
   const week = weekDates(selected);
   const relative = selected === today ? t('today') : selected === addDays(today, 1) ? t('tomorrow') : selected === addDays(today, 2) ? t('afterTomorrow') : longDate(selected, preferences.language);
   const periodTitle = view === 'month' ? monthTitle(selected, preferences.language) : view === 'week' ? `${displayDate(week[0], preferences)} – ${displayDate(week[week.length - 1], preferences)}` : relative;
   const previousLabel = view === 'week' ? 'previousWeek' : view === 'month' ? 'previousMonth' : 'previous';
   const nextLabel = view === 'week' ? 'nextWeek' : view === 'month' ? 'nextMonth' : 'next';
-  const counts = new Map<string, number>();
-  for (const event of data.events) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
+  const grouped = eventsByDate(calendarEvents);
 
   function move(direction: number) {
     setSelected(view === 'month' ? addMonths(selected, direction) : addDays(selected, direction * (view === 'week' ? 7 : 1)));
@@ -62,13 +70,16 @@ function CalendarScreen({ initialDate, initialView, initialPreview }: { initialD
   function openDay(date: string) { setSelected(date); setView('day'); setChoosing(false); }
   function addEvent() { router.push({ pathname: '/event', params: { date: view === 'agenda' ? today : selected, view } }); }
   function chooseDate() { setDateInput(selected); setDateError(false); setChoosing(!choosing); }
+  function openEvent(event: CalendarEvent) {
+    router.push({ pathname: '/event', params: isExample ? { example: event.id, date: event.date, view } : { id: event.id, view } });
+  }
 
-  return <Page floating={<FloatingAdd onPress={addEvent} />}>
+  return <Page floating={<FloatingAdd onPress={addEvent} />} scrollable={!isWeekGrid || choosing} wide={isWeekGrid}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4 }}>
       <IconButton icon="menu-outline" label={t('settings')} onPress={() => router.push('/settings')} />
       <View style={{ flex: 1, alignItems: 'center', gap: 1 }}>
         <Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 21, lineHeight: 28, fontWeight: '600', textAlign: 'center', letterSpacing: -0.4 }}>{greetingName ? `${t('hello')} ${greetingName},` : t('greeting')}</Text>
-        <Text style={{ color: colors.ink, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>{t('greetingSubtitle')}</Text>
+        <Text style={{ color: colors.ink, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>{t(isExample && view !== 'day' ? 'examplesCalendar' : 'greetingSubtitle')}</Text>
       </View>
       <IconButton icon="clipboard-outline" label={t('agenda')} onPress={() => { setView('agenda'); setChoosing(false); }} />
     </View>
@@ -101,17 +112,30 @@ function CalendarScreen({ initialDate, initialView, initialPreview }: { initialD
       {view === 'day' && <View style={{ flexDirection: 'row', gap: 9 }}>
         {Array.from({ length: 5 }, (_, index) => addDays(selected, index - 2)).map((date) => {
           const active = date === selected;
-          const count = counts.get(date) ?? 0;
+          const items = grouped.get(date) ?? [];
+          const count = items.length;
           return <Pressable key={date} accessibilityRole="button" accessibilityLabel={`${longDate(date, preferences.language)}, ${eventCount(count, preferences.language)}`} accessibilityState={{ selected: active }} onPress={() => setSelected(date)}
             style={{ flex: 1, minHeight: 66, paddingVertical: 7, borderRadius: 15, gap: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.highlight : colors.surface, borderWidth: 1, borderColor: active ? colors.onHighlight : colors.line }}>
             <Text style={{ fontSize: 12, lineHeight: 18, color: active ? colors.onHighlight : colors.muted }}>{shortDay(date, preferences.language)}</Text>
             <Text style={{ fontSize: 21, lineHeight: 28, fontWeight: active ? '600' : '400', color: active ? colors.onHighlight : colors.ink }}>{Number(date.slice(-2))}</Text>
-            <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: count ? colors.onHighlight : 'transparent' }} />
+            <EventDots events={items} />
           </Pressable>;
         })}
       </View>}
-      {view !== 'day' && <View style={styles.row}>
-        <Button secondary label={t(view === 'week' ? 'thisWeek' : 'thisMonth')} onPress={() => setSelected(today)} />
+      {view === 'week' && <View style={[styles.row, { justifyContent: 'space-between', gap: 2 }]}>
+        <View style={[styles.row, { gap: 2, padding: 3, borderRadius: 13, backgroundColor: colors.soft }]}>
+          {(['grid', 'list'] as const).map((mode) => <Pressable key={mode} accessibilityRole="button" accessibilityLabel={t(mode === 'grid' ? 'timeGrid' : 'listView')} accessibilityState={{ selected: mode === weekMode }} onPress={() => setWeekMode(mode)} style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: 10, justifyContent: 'center', backgroundColor: mode === weekMode ? colors.surface : 'transparent' }}>
+            <Text style={{ color: colors.ink, fontSize: 12, lineHeight: 19, fontWeight: '600' }}>{t(mode === 'grid' ? 'timeGrid' : 'listView')}</Text>
+          </Pressable>)}
+        </View>
+        <View style={[styles.row, { gap: 0 }]}>
+          {isWeekGrid && <IconButton icon={weekZoom ? 'contract-outline' : 'expand-outline'} label={t(weekZoom ? 'fitWeek' : 'zoomWeek')} onPress={() => setWeekZoom(!weekZoom)} />}
+          <IconButton icon="today-outline" label={t('thisWeek')} onPress={() => setSelected(today)} />
+          <IconButton icon="calendar-outline" label={t('chooseDate')} onPress={chooseDate} />
+        </View>
+      </View>}
+      {view === 'month' && <View style={styles.row}>
+        <Button secondary label={t('thisMonth')} onPress={() => setSelected(today)} />
         <IconButton filled icon="calendar-outline" label={t('chooseDate')} onPress={chooseDate} />
       </View>}
       {choosing && <View style={{ gap: 12 }}>
@@ -122,14 +146,14 @@ function CalendarScreen({ initialDate, initialView, initialPreview }: { initialD
       </View>}
     </> : <View style={{ gap: 5 }}><Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 24, lineHeight: 32, fontWeight: '600' }}>{t('agenda')}</Text><Text style={[styles.small, { color: colors.muted }]}>{t('upcoming')}</Text></View>}
     {view === 'month' && <>
-      <MonthOverview selected={selected} today={today} events={data.events} onSelect={setSelected} />
+      <MonthOverview selected={selected} today={today} events={calendarEvents} onSelect={setSelected} />
       <View style={{ gap: 6 }}>
         <Text style={[styles.small, { color: colors.muted }]}>{t('selectedDay')}</Text>
         <Text accessibilityRole="header" style={[styles.label, { color: colors.ink }]}>{longDate(selected, preferences.language)}</Text>
         <View style={{ alignSelf: 'flex-start' }}><Button secondary label={t('openDay')} onPress={() => setView('day')} /></View>
       </View>
     </>}
-    {view === 'week' ? <WeekOverview selected={selected} today={today} events={period} onSelect={openDay} /> : visible.length === 0 ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, paddingVertical: 28, gap: 14 }]}>
+    {view === 'week' ? weekMode === 'grid' ? <WeekTimeGrid key={`${week[0]}:${weekZoom}:${fontScale}`} selected={selected} events={period} zoomed={weekZoom} example={isExample} focusStart={focusStart} height={choosing ? 500 : undefined} onSelect={openDay} onEvent={openEvent} onCreate={(date, start) => router.push({ pathname: '/event', params: { date, start, view: 'week' } })} /> : <WeekOverview selected={selected} today={today} events={period} onSelect={openDay} /> : visible.length === 0 ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, paddingVertical: 28, gap: 14 }]}>
       <Ionicons name="calendar-outline" size={32} color={colors.muted} />
       <Text accessibilityRole="header" style={{ fontSize: 23, lineHeight: 30, fontWeight: '600', color: colors.ink }}>{t(view === 'agenda' ? 'emptyAgenda' : 'empty')}</Text>
       <Text style={[styles.body, { color: colors.muted }]}>{t(view === 'agenda' ? 'emptyAgendaBody' : 'emptyBody')}</Text>
@@ -137,9 +161,9 @@ function CalendarScreen({ initialDate, initialView, initialPreview }: { initialD
     </View> : <View style={{ gap: 11 }}>{visible.map((event, index) => <View key={event.id} style={{ gap: 12 }}>
       {view === 'agenda' && (index === 0 || visible[index - 1].date !== event.date) && <Text accessibilityRole="header" style={[styles.label, { color: colors.ink, marginTop: 8 }]}>{longDate(event.date, preferences.language)}</Text>}
       <EventCard event={event} example={isExample} last={index === visible.length - 1 || (view === 'agenda' && visible[index + 1].date !== event.date)}
-        onPress={() => router.push({ pathname: '/event', params: isExample ? { example: event.id, date: selected, view } : { id: event.id, view } })} />
+        onPress={() => openEvent(event)} />
     </View>)}</View>}
-    {isExample && <Text style={[styles.small, { color: colors.muted }]}>{t('exampleHint')}</Text>}
-    <Text style={{ fontSize: 11, lineHeight: 18, color: colors.muted, textAlign: 'center', marginTop: 6 }}>LifeFlow · {t('localOnly')}</Text>
+    {isExample && !isWeekGrid && <Text style={[styles.small, { color: colors.muted }]}>{t('exampleHint')}</Text>}
+    {!isWeekGrid && <Text style={{ fontSize: 11, lineHeight: 18, color: colors.muted, textAlign: 'center', marginTop: 6 }}>LifeFlow · {t('localOnly')}</Text>}
   </Page>;
 }

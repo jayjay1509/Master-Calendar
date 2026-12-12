@@ -2,6 +2,8 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-na
 import { useState } from 'react';
 import type { CalendarEvent } from '../domain/calendar';
 import { monthCells, weekDates } from '../domain/views';
+import { eventsByDate } from '../domain/previews';
+import { EventChip, EventDots, MonthEventLabels } from './EventPreviews';
 import { eventCount, longDate, shortDay } from '../utils/format';
 import { styles, useUI } from './ui';
 
@@ -24,11 +26,8 @@ export function WeekOverview({ selected, today, events, onSelect }: Props) {
           </View>
           <Text style={[styles.small, { color: colors.muted }]}>{eventCount(items.length, preferences.language)}</Text>
         </View>
-        {items.length === 0 ? <Text style={[styles.body, { color: colors.muted }]}>{t('noEvents')}</Text> : items.slice(0, 2).map((event) => <View key={event.id} style={{ borderLeftWidth: 4, borderLeftColor: event.color, paddingLeft: 12, gap: 3 }}>
-          <Text style={[styles.small, { color: colors.muted }]}>{event.start} — {event.end}</Text>
-          <Text style={[styles.body, { color: colors.ink }]}>{event.title}</Text>
-        </View>)}
-        {items.length > 2 && <Text style={[styles.small, { color: colors.muted }]}>+{items.length - 2} {t('moreEvents')}</Text>}
+        {items.length === 0 ? <Text style={[styles.body, { color: colors.muted }]}>{t('noEvents')}</Text> : items.slice(0, 2).map((event) => <EventChip key={event.id} event={event} />)}
+        {items.length > 2 && <Text style={[styles.small, { color: colors.muted }]}>+{items.length - 2} {t(items.length === 3 ? 'moreEvent' : 'moreEvents')}</Text>}
       </Pressable>;
     })}
   </View>;
@@ -42,8 +41,8 @@ export function MonthOverview({ selected, today, events, onSelect }: Props) {
   // Fit all seven days on narrow phones; allow scrolling only when enlarged text needs it.
   const availableWidth = measuredWidth ?? Math.min(width, 760) - 48;
   const gridWidth = Math.max(252 * fontScale, availableWidth);
-  const counts = new Map<string, number>();
-  for (const event of events) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
+  const grouped = eventsByDate(events);
+  const showTitles = gridWidth / 7 >= 76 && fontScale <= 1.25;
   return <View onLayout={(event) => setMeasuredWidth(event.nativeEvent.layout.width)} style={{ gap: 14 }}>
     <Text style={[styles.body, { color: colors.muted }]}>{t('monthHint')}</Text>
     {gridWidth > availableWidth && <Text style={[styles.small, { color: colors.muted }]}>{t('calendarScrollHint')}</Text>}
@@ -56,12 +55,13 @@ export function MonthOverview({ selected, today, events, onSelect }: Props) {
             if (!date) return <View key={`blank-${col}`} style={{ width: `${100 / 7}%` }} />;
             const active = date === selected;
             const isToday = date === today;
-            const count = counts.get(date) ?? 0;
+            const items = grouped.get(date) ?? [];
+            const count = items.length;
             return <Pressable key={date} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${longDate(date, preferences.language)}, ${eventCount(count, preferences.language)}${isToday ? `, ${t('today')}` : ''}`}
               onPress={() => onSelect(date)}
-              style={({ pressed }) => ({ width: `${100 / 7}%`, minHeight: 66, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 14, borderWidth: isToday ? 2 : 1, borderColor: isToday ? colors.accent : colors.background, backgroundColor: active ? colors.accent : cell.inMonth ? colors.surface : colors.soft, opacity: pressed ? 0.7 : 1 })}>
+              style={({ pressed }) => ({ width: `${100 / 7}%`, minHeight: showTitles ? 112 : 66, paddingVertical: 9, alignItems: 'center', justifyContent: showTitles ? 'flex-start' : 'center', gap: 4, borderRadius: 14, borderWidth: isToday ? 2 : 1, borderColor: isToday ? colors.accent : colors.background, backgroundColor: active ? colors.accent : cell.inMonth ? colors.surface : colors.soft, opacity: pressed ? 0.7 : 1 })}>
               <Text style={{ fontSize: 18, lineHeight: 26, fontWeight: active || isToday ? '700' : '500', color: active ? colors.onAccent : cell.inMonth ? colors.ink : colors.muted }}>{Number(date.slice(-2))}</Text>
-              <Text style={{ fontSize: 12, lineHeight: 16, color: active ? colors.onAccent : colors.muted }}>{count > 0 ? count : ' '}</Text>
+              {showTitles ? <MonthEventLabels events={items} contrast={active} /> : <EventDots events={items} contrast={active} />}
             </Pressable>;
           })}
         </View>)}

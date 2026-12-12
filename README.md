@@ -9,8 +9,9 @@ Application React Native, Expo SDK 57 et TypeScript. Cette branche construit la 
 - Accueil avec fond sombre, carte découverte scientifique et message personnalisable avec un prénom.
 - Rendez-vous colorés sur une ligne du temps et bouton d’ajout flottant.
 - Vue Jour avec sélection de date, accès à aujourd’hui et navigation entre les jours.
-- Vue Semaine du lundi au dimanche, avec aperçu des rendez-vous de chaque journée et accès au détail.
-- Vue Mois avec grille, nombre de rendez-vous par date, repère d’aujourd’hui et détail du jour sélectionné.
+- Vue Semaine du lundi au dimanche avec grille horaire, blocs colorés proportionnels à leur durée, chevauchements côte à côte et repère de l’heure actuelle.
+- Zoom horizontal pour lire les titres sur téléphone et alternative Semaine en liste.
+- Vue Mois avec pastilles de couleur sur téléphone, petits titres sur grand écran, repère d’aujourd’hui et détail du jour sélectionné.
 - Vue Agenda regroupant les rendez-vous à venir par date.
 - Création, modification et suppression de rendez-vous avec lieu facultatif et couleur.
 - Validation des dates et horaires ; avertissement lorsque deux rendez-vous se chevauchent.
@@ -20,7 +21,11 @@ Application React Native, Expo SDK 57 et TypeScript. Cette branche construit la 
 
 Le projet utilise Expo Router pour la navigation. Les anciens imports vers des écrans absents et les références à des images non publiées ont été remplacés.
 
-Le thème sombre est proposé par défaut pour les nouvelles installations. Un choix de thème déjà enregistré est conservé. Une journée exemple permet de découvrir la présentation depuis un calendrier vide ; ses rendez-vous restent fictifs jusqu’à l’enregistrement explicite d’un formulaire.
+Le thème sombre est proposé par défaut pour les nouvelles installations. Un choix de thème déjà enregistré est conservé. Un calendrier exemple permet de découvrir les quatre vues depuis un calendrier vide, avec des rendez-vous aujourd’hui et dans les jours suivants ; ces rendez-vous restent fictifs jusqu’à l’enregistrement explicite d’un formulaire.
+
+Dans la semaine, appuyer sur un bloc ouvre sa fiche complète puis permet de le modifier. Une case horaire vide ouvre la création à cette date et cette heure. Le bouton d’agrandissement affiche des colonnes plus larges, que l’on peut faire défiler horizontalement ; le même bouton revient aux sept jours visibles. Les heures défilent verticalement de minuit à minuit. Le déplacement et le redimensionnement par glissement ne sont pas encore implémentés.
+
+La présentation de la grille s’inspire de la capture fournie et des conventions de [consultation des événements dans Google Calendar](https://support.google.com/calendar/answer/6110849?hl=fr&co=GENIE.Platform%3DAndroid).
 
 Les cartes découvertes proposent trois faits en rotation avec un lien vers leur source sur NASA Science. Le prénom se règle dans les paramètres et reste sur l’appareil.
 
@@ -90,7 +95,7 @@ tests/           # Tests du calendrier et du stockage
 
 La [vision originale](VISION.md) est conservée. Les [spécifications](SPECIFICATIONS.md) proposent les étapes et critères d’acceptation. Les [idées priorisées](IDEES.md) présentent les ajouts proposés : rappels, récurrences, recherche et sauvegarde exportable.
 
-Les vues Semaine et Mois partagent la même sélection de date que la vue Jour. La semaine commence le lundi dans les deux langues. Après ajout ou modification d’un rendez-vous, l’application retrouve le type de vue utilisé. Sur petit écran, les quatre vues sont proposées sur deux rangées pour conserver des boutons lisibles.
+Les vues Semaine et Mois partagent la même sélection de date que la vue Jour. La semaine commence le lundi dans les deux langues. Après ajout ou modification d’un rendez-vous, l’application retrouve le type de vue utilisé et la grille hebdomadaire se place près du créneau enregistré. Les onglets passent sur deux rangées lorsque le texte est agrandi.
 
 Lire [AGENTS.md](AGENTS.md) avant de modifier les dépendances ou l’architecture.
 
