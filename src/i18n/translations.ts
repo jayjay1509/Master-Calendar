@@ -21,6 +21,13 @@ const fr = {
   personal: 'Personnel', optional: 'Facultatif', close: 'Fermer', dateDisplayHint: 'Format d’affichage des dates',
   green: 'Vert', terracotta: 'Terre cuite', violet: 'Violet', rose: 'Rose', upcoming: 'À partir d’aujourd’hui',
   localOnly: 'Enregistré sur cet appareil', overlap: 'Chevauchement',
+  week: 'Semaine', month: 'Mois', previousWeek: 'Semaine précédente', nextWeek: 'Semaine suivante',
+  previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', thisWeek: 'Cette semaine', thisMonth: 'Ce mois-ci',
+  weekHint: 'Sélectionnez une journée pour ouvrir son planning.', monthHint: 'Choisissez un jour pour voir ses rendez-vous ci-dessous.',
+  noEvents: 'Aucun rendez-vous', selectedDay: 'Journée sélectionnée', openDay: 'Ouvrir la vue Jour',
+  calendarLegend: 'Le nombre sous la date indique les rendez-vous. Le contour repère aujourd’hui.',
+  moreEvents: 'autres rendez-vous',
+  calendarScrollHint: 'Faites défiler la grille horizontalement pour voir tous les jours.',
 };
 const en: Record<keyof typeof fr, string> = {
   tagline: 'A little space for your day.', home: 'My schedule', settings: 'Settings', day: 'Day', agenda: 'Agenda',
@@ -43,6 +50,13 @@ const en: Record<keyof typeof fr, string> = {
   personal: 'Personal', optional: 'Optional', close: 'Close', dateDisplayHint: 'Date display format',
   green: 'Green', terracotta: 'Terracotta', violet: 'Violet', rose: 'Rose', upcoming: 'From today onwards',
   localOnly: 'Saved on this device', overlap: 'Overlapping event',
+  week: 'Week', month: 'Month', previousWeek: 'Previous week', nextWeek: 'Next week',
+  previousMonth: 'Previous month', nextMonth: 'Next month', thisWeek: 'This week', thisMonth: 'This month',
+  weekHint: 'Select a day to open its schedule.', monthHint: 'Choose a day to see its events below.',
+  noEvents: 'No events', selectedDay: 'Selected day', openDay: 'Open day view',
+  calendarLegend: 'The number below a date shows its events. The outline marks today.',
+  moreEvents: 'more events',
+  calendarScrollHint: 'Scroll the grid horizontally to see every day.',
 };
 export type TranslationKey = keyof typeof fr;
 export const translate = (language: Language, key: TranslationKey): string => (language === 'fr' ? fr : en)[key];

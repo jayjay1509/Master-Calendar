@@ -7,6 +7,8 @@ Application React Native, Expo SDK 57 et TypeScript. Cette branche construit la 
 ## Fonctions de cette première version
 
 - Vue Jour avec sélection de date, accès à aujourd’hui et navigation entre les jours.
+- Vue Semaine du lundi au dimanche, avec aperçu des rendez-vous de chaque journée et accès au détail.
+- Vue Mois avec grille, nombre de rendez-vous par date, repère d’aujourd’hui et détail du jour sélectionné.
 - Vue Agenda regroupant les rendez-vous à venir par date.
 - Création, modification et suppression de rendez-vous avec lieu facultatif et couleur.
 - Validation des dates et horaires ; avertissement lorsque deux rendez-vous se chevauchent.
@@ -80,7 +82,9 @@ tests/           # Tests du calendrier et du stockage
 
 ## Suite du projet
 
-La [vision originale](VISION.md) est conservée. Les [spécifications](SPECIFICATIONS.md) proposent les étapes et critères d’acceptation. Les premières étapes suivantes sont les vues Semaine/Mois et la To-Do List, après validation du calendrier local.
+La [vision originale](VISION.md) est conservée. Les [spécifications](SPECIFICATIONS.md) proposent les étapes et critères d’acceptation. Les [idées priorisées](IDEES.md) présentent les ajouts proposés : rappels, récurrences, recherche et sauvegarde exportable.
+
+Les vues Semaine et Mois partagent la même sélection de date que la vue Jour. La semaine commence le lundi dans les deux langues. Après ajout ou modification d’un rendez-vous, l’application retrouve le type de vue utilisé. Sur petit écran, les quatre vues sont proposées sur deux rangées pour conserver des boutons lisibles.
 
 Lire [AGENTS.md](AGENTS.md) avant de modifier les dépendances ou l’architecture.
 

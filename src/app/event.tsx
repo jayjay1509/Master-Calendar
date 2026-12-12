@@ -5,12 +5,14 @@ import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from
 import { Button, Heading, Notice, Page, styles, useUI } from '../components/ui';
 import { conflicts, EVENT_COLORS, isDate, localDateKey, upsertEvent, validateDraft } from '../domain/calendar';
 import type { EventDraft } from '../domain/calendar';
+import { isCalendarView } from '../domain/views';
 import type { TranslationKey } from '../i18n/translations';
 import { useApp } from '../state/AppProvider';
 
 export default function EventScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; date?: string }>();
+  const params = useLocalSearchParams<{ id?: string; date?: string; view?: string }>();
+  const returnView = isCalendarView(params.view) ? params.view : 'day';
   const { data, update, busy } = useApp();
   const { t, colors } = useUI();
   const existing = data.events.find((event) => event.id === params.id);
@@ -30,7 +32,7 @@ export default function EventScreen() {
     setError(null);
     try {
       await update((snapshot) => ({ ...snapshot, events: upsertEvent(snapshot.events, { ...draft, id: eventId, origin: 'personal' }) }));
-      router.replace({ pathname: '/', params: { date: draft.date } });
+      router.replace({ pathname: '/', params: { date: draft.date, view: returnView } });
     } catch { setError('saveError'); setConfirmation(null); }
     finally { actionInFlight.current = false; }
   }
@@ -40,7 +42,7 @@ export default function EventScreen() {
     actionInFlight.current = true;
     try {
       await update((snapshot) => ({ ...snapshot, events: snapshot.events.filter((event) => event.id !== eventId) }));
-      router.replace({ pathname: '/', params: { date: existing?.date ?? localDateKey() } });
+      router.replace({ pathname: '/', params: { date: existing?.date ?? localDateKey(), view: returnView } });
     } catch { setError('saveError'); setConfirmation(null); }
     finally { actionInFlight.current = false; }
   }

@@ -6,7 +6,7 @@ Date : 12 décembre 2026. Branche : `codex/lifeflow-calendar`.
 
 - TypeScript strict : réussi.
 - Lint Expo : réussi.
-- Tests automatisés : 10 réussis, couvrant dates, années bissextiles, changements de jour en Europe/Paris, chevauchements, modification sans doublon, validation du stockage, erreurs de lecture/écriture et concurrence avec le chargement initial.
+- Tests automatisés : 16 réussis, couvrant dates, années bissextiles, changements de jour en Europe/Paris, chevauchements, modification sans doublon, validation du stockage, erreurs de lecture/écriture, concurrence avec le chargement initial, semaines et grilles mensuelles.
 - Expo Doctor : 21 contrôles réussis sur 21.
 - Export des bundles Web, Android et iOS : réussi.
 
@@ -26,6 +26,18 @@ Essais réalisés sur l’export Web local, avec une fenêtre standard et un aff
 - Retour au français et au thème clair.
 - Demande de confirmation avant suppression, puis suppression du rendez-vous de test.
 - Aucun message d’erreur ou d’avertissement dans la console observée pendant ces essais.
+
+## Vues Semaine et Mois
+
+- Quatre vues disponibles : Jour, Semaine, Mois et Agenda, avec disposition sur deux rangées en affichage mobile.
+- Sélection du 18 décembre dans la grille, création d’un rendez-vous et retour à la vue Mois avec le compteur mis à jour.
+- Aperçu du rendez-vous dans la semaine du 14 au 20 décembre ; absence de ce rendez-vous dans la semaine suivante.
+- Ouverture de la journée du 18 décembre depuis la vue Semaine.
+- Navigation du 31 décembre au 31 janvier, puis au 28 février sans saut de mois.
+- Suppression du rendez-vous de test avec retour à la vue Mois et compteur remis à zéro.
+- Vérification en français et anglais, en thèmes clair et sombre, avec un écran de 390 × 844 pixels.
+- Essai sur écran de 320 pixels de large et adaptation de la grille pour conserver les sept jours visibles avec le texte standard.
+- Tests des semaines à cheval sur deux années, des mois de quatre à six rangées et de février bissextile.
 
 ## Contrôles restant à réaliser
 
