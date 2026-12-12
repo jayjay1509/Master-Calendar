@@ -28,6 +28,17 @@ const fr = {
   calendarLegend: 'Le nombre sous la date indique les rendez-vous. Le contour repère aujourd’hui.',
   moreEvents: 'autres rendez-vous',
   calendarScrollHint: 'Faites défiler la grille horizontalement pour voir tous les jours.',
+  hello: 'Bonjour', greeting: 'Bonjour,', greetingSubtitle: 'voici ton planning du jour',
+  discovery: 'La découverte du jour', discoveryTag: 'UNE PAUSE POUR LA CURIOSITÉ', learnMore: 'En savoir plus', readSource: 'Lire sur NASA Science',
+  sunFact: 'La lumière du Soleil met environ 8 minutes pour nous parvenir.', earthFact: 'Les océans recouvrent environ 71 % de la surface de la Terre.', venusFact: 'Vénus tourne plus lentement sur elle-même qu’elle ne fait le tour du Soleil.',
+  sunDetail: 'La lumière parcourt les quelque 150 millions de kilomètres entre le Soleil et la Terre en un peu plus de huit minutes.',
+  earthDetail: 'Notre planète est principalement couverte d’eau. La grande majorité de cette eau se trouve dans les océans.',
+  venusDetail: 'Une rotation complète prend environ 243 jours terrestres, contre environ 225 jours pour une orbite autour du Soleil.',
+  blue: 'Bleu', orange: 'Orange', yellow: 'Jaune', currentColor: 'Couleur actuelle',
+  personalization: 'Personnalisation', firstName: 'Prénom', firstNameHint: 'Pour personnaliser ton message d’accueil.', saveProfile: 'Enregistrer le prénom',
+  showExample: 'Découvrir une journée exemple', hideExample: 'Revenir à mon planning', exampleLabel: 'JOURNÉE EXEMPLE',
+  exampleHint: 'Ces rendez-vous sont fictifs. Appuie sur une carte pour en créer un à partir de cet exemple.',
+  makeFromExample: 'Créer à partir de cet exemple', timeline: 'Le fil de ta journée',
 };
 const en: Record<keyof typeof fr, string> = {
   tagline: 'A little space for your day.', home: 'My schedule', settings: 'Settings', day: 'Day', agenda: 'Agenda',
@@ -57,6 +68,17 @@ const en: Record<keyof typeof fr, string> = {
   calendarLegend: 'The number below a date shows its events. The outline marks today.',
   moreEvents: 'more events',
   calendarScrollHint: 'Scroll the grid horizontally to see every day.',
+  hello: 'Hello', greeting: 'Hello,', greetingSubtitle: 'here’s your plan for the day',
+  discovery: 'Today’s discovery', discoveryTag: 'A LITTLE ROOM FOR CURIOSITY', learnMore: 'Learn more', readSource: 'Read on NASA Science',
+  sunFact: 'Sunlight takes about 8 minutes to reach us.', earthFact: 'Oceans cover about 71% of Earth’s surface.', venusFact: 'Venus rotates more slowly than it travels around the Sun.',
+  sunDetail: 'Light travels the roughly 150 million kilometres between the Sun and Earth in a little over eight minutes.',
+  earthDetail: 'Our planet is mostly covered in water. The vast majority of that water is held in the oceans.',
+  venusDetail: 'One full rotation takes about 243 Earth days, while one orbit around the Sun takes about 225 days.',
+  blue: 'Blue', orange: 'Orange', yellow: 'Yellow', currentColor: 'Current colour',
+  personalization: 'Personalisation', firstName: 'First name', firstNameHint: 'To personalise your welcome message.', saveProfile: 'Save first name',
+  showExample: 'Explore an example day', hideExample: 'Back to my schedule', exampleLabel: 'EXAMPLE DAY',
+  exampleHint: 'These events are examples. Tap a card to create an event based on it.',
+  makeFromExample: 'Create from this example', timeline: 'The flow of your day',
 };
 export type TranslationKey = keyof typeof fr;
 export const translate = (language: Language, key: TranslationKey): string => (language === 'fr' ? fr : en)[key];

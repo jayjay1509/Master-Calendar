@@ -1,5 +1,5 @@
 export type Language = 'fr' | 'en';
-export type Preferences = { language: Language; theme: 'light' | 'dark'; dateFormat: 'dmy' | 'iso' };
+export type Preferences = { language: Language; theme: 'light' | 'dark'; dateFormat: 'dmy' | 'iso'; displayName?: string };
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -12,11 +12,12 @@ export type CalendarEvent = {
 };
 export type EventDraft = Omit<CalendarEvent, 'id' | 'origin'>;
 export type Snapshot = { version: 1; events: CalendarEvent[]; preferences: Preferences };
-export const EVENT_COLORS = ['#216854', '#9A5737', '#5B62A0', '#8B4666'] as const;
+// Keep the original colours valid so previously saved events remain readable.
+export const EVENT_COLORS = ['#538BD4', '#F18E44', '#54AA80', '#AD70D5', '#E8C04F', '#216854', '#9A5737', '#5B62A0', '#8B4666'] as const;
 export const emptySnapshot = (): Snapshot => ({
   version: 1,
   events: [],
-  preferences: { language: 'fr', theme: 'light', dateFormat: 'dmy' },
+  preferences: { language: 'fr', theme: 'dark', dateFormat: 'dmy' },
 });
 
 export function localDateKey(date = new Date()): string {
@@ -84,6 +85,7 @@ export function decodeSnapshot(raw: string): Snapshot {
   if (!record(value) || value.version !== 1 || !Array.isArray(value.events) || !record(value.preferences)) throw new Error('Unsupported storage');
   const p = value.preferences;
   if (!['fr', 'en'].includes(String(p.language)) || !['light', 'dark'].includes(String(p.theme)) || !['dmy', 'iso'].includes(String(p.dateFormat))) throw new Error('Invalid preferences');
+  if (p.displayName !== undefined && (typeof p.displayName !== 'string' || p.displayName.length > 40)) throw new Error('Invalid display name');
   const ids = new Set<string>();
   for (const item of value.events) {
     if (!record(item) || ['id', 'title', 'date', 'start', 'end', 'location', 'color'].some((key) => typeof item[key] !== 'string') || item.origin !== 'personal') throw new Error('Invalid event');

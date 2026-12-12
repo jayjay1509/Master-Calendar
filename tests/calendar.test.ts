@@ -58,3 +58,12 @@ test('storage rejects malformed, unknown, duplicated and invalid records', () =>
   assert.deepEqual(decodeSnapshot(JSON.stringify(good)), good);
   for (const value of ['{', 'null', '{}', JSON.stringify({ ...good, version: 2 }), JSON.stringify({ ...good, events: [event, event] }), JSON.stringify({ ...good, events: [{ ...event, date: 'no' }] }), JSON.stringify({ ...good, preferences: { language: 'de' } })]) assert.throws(() => decodeSnapshot(value));
 });
+
+test('new palette and optional profile preserve compatibility with original stored calendars', () => {
+  const old = { ...emptySnapshot(), preferences: { language: 'fr', theme: 'light', dateFormat: 'dmy' }, events: [event] };
+  assert.deepEqual(decodeSnapshot(JSON.stringify(old)), old);
+  const updated = { ...old, preferences: { ...old.preferences, displayName: 'Louis' }, events: [{ ...event, color: '#538BD4' }] };
+  assert.deepEqual(decodeSnapshot(JSON.stringify(updated)), updated);
+  assert.throws(() => decodeSnapshot(JSON.stringify({ ...updated, preferences: { ...updated.preferences, displayName: 4 } })));
+  assert.throws(() => decodeSnapshot(JSON.stringify({ ...updated, preferences: { ...updated.preferences, displayName: 'x'.repeat(41) } })));
+});

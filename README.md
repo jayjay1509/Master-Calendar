@@ -6,6 +6,8 @@ Application React Native, Expo SDK 57 et TypeScript. Cette branche construit la 
 
 ## Fonctions de cette première version
 
+- Accueil avec fond sombre, carte découverte scientifique et message personnalisable avec un prénom.
+- Rendez-vous colorés sur une ligne du temps et bouton d’ajout flottant.
 - Vue Jour avec sélection de date, accès à aujourd’hui et navigation entre les jours.
 - Vue Semaine du lundi au dimanche, avec aperçu des rendez-vous de chaque journée et accès au détail.
 - Vue Mois avec grille, nombre de rendez-vous par date, repère d’aujourd’hui et détail du jour sélectionné.
@@ -17,6 +19,10 @@ Application React Native, Expo SDK 57 et TypeScript. Cette branche construit la 
 - Textes redimensionnables, boutons nommés pour les lecteurs d’écran et actions accessibles sans glissement obligatoire.
 
 Le projet utilise Expo Router pour la navigation. Les anciens imports vers des écrans absents et les références à des images non publiées ont été remplacés.
+
+Le thème sombre est proposé par défaut pour les nouvelles installations. Un choix de thème déjà enregistré est conservé. Une journée exemple permet de découvrir la présentation depuis un calendrier vide ; ses rendez-vous restent fictifs jusqu’à l’enregistrement explicite d’un formulaire.
+
+Les cartes découvertes proposent trois faits en rotation avec un lien vers leur source sur NASA Science. Le prénom se règle dans les paramètres et reste sur l’appareil.
 
 ## Installer et lancer
 

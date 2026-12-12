@@ -1,19 +1,43 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, Text, View } from 'react-native';
 import { conflicts } from '../domain/calendar';
 import type { CalendarEvent } from '../domain/calendar';
 import { useApp } from '../state/AppProvider';
-import { styles, useUI } from './ui';
+import { mixColor, useUI } from './ui';
 
-export function EventCard({ event, onPress }: { event: CalendarEvent; onPress: () => void }) {
+export function EventCard({ event, onPress, last = false, example = false }: { event: CalendarEvent; onPress: () => void; last?: boolean; example?: boolean }) {
   const { data } = useApp();
-  const { colors, t } = useUI();
-  const overlap = conflicts(data.events, event, event.id).length > 0;
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${t('editEvent')}: ${event.title}, ${event.start}–${event.end}${event.location ? `, ${event.location}` : ''}${overlap ? `, ${t('overlap')}` : ''}`}
-    onPress={onPress}
-    style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.line, borderLeftWidth: 5, borderLeftColor: event.color, opacity: pressed ? 0.75 : 1 }]}>
-    <View style={[styles.row, { justifyContent: 'space-between' }]}><Text style={[styles.label, { color: colors.muted }]}>{event.start} — {event.end}</Text><Text style={[styles.small, { color: colors.muted }]}>{t('personal')}</Text></View>
-    <Text style={{ color: colors.ink, fontSize: 23, lineHeight: 30, fontWeight: '600' }}>{event.title}</Text>
-    {!!event.location && <Text style={[styles.body, { color: colors.muted }]}>{event.location}</Text>}
-    {overlap && <Text style={[styles.small, { color: colors.danger }]}>{t('overlap')}</Text>}
-  </Pressable>;
+  const { colors, dark, t } = useUI();
+  const overlap = !example && conflicts(data.events, event, event.id).length > 0;
+  const cardColors: [string, string] = [
+    mixColor(event.color, dark ? '#191A20' : '#FFFFFF', dark ? 0.27 : 0.13),
+    mixColor(event.color, dark ? '#191A20' : '#FFFFFF', dark ? 0.16 : 0.07),
+  ];
+  return <View style={{ flexDirection: 'row', gap: 11, alignItems: 'stretch' }}>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 18, alignItems: 'center' }}>
+      {!last && <View style={{ position: 'absolute', top: 23, bottom: -14, width: 1, backgroundColor: colors.line }} />}
+      <View style={{ marginTop: 15, width: 12, height: 12, borderRadius: 6, backgroundColor: event.color, borderWidth: 2, borderColor: mixColor(event.color, colors.background, 0.5) }} />
+    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${t(example ? 'makeFromExample' : 'editEvent')}: ${event.title}, ${event.start}–${event.end}${event.location ? `, ${event.location}` : ''}${overlap ? `, ${t('overlap')}` : ''}`}
+      onPress={onPress} style={({ pressed }) => ({ flex: 1, borderRadius: 15, overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
+      <LinearGradient colors={cardColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        style={{ borderRadius: 15, borderWidth: 1, borderColor: mixColor(event.color, colors.background, 0.32), paddingVertical: 11, paddingLeft: 19, paddingRight: 12, minHeight: 86, flexDirection: 'row', gap: 10 }}>
+        <View style={{ position: 'absolute', left: 7, top: 10, bottom: 10, width: 4, borderRadius: 3, backgroundColor: event.color }} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>{event.start} — {event.end}</Text>
+          <Text style={{ color: colors.ink, fontSize: 17, lineHeight: 23, fontWeight: '600', letterSpacing: -0.2 }}>{event.title}</Text>
+          {!!event.location && <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 4 }}>
+            <Ionicons name="location-outline" size={13} color={colors.muted} style={{ marginTop: 2 }} />
+            <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, flex: 1 }}>{event.location}</Text>
+          </View>}
+          {overlap && <Text style={{ color: colors.danger, fontSize: 12, lineHeight: 18 }}>{t('overlap')}</Text>}
+        </View>
+        <View style={{ justifyContent: 'space-between', alignItems: 'flex-end', paddingVertical: 3 }}>
+          <Ionicons name="person-outline" size={14} color={colors.muted} />
+          <Ionicons name="chevron-forward" size={14} color={colors.muted} />
+        </View>
+      </LinearGradient>
+    </Pressable>
+  </View>;
 }

@@ -6,18 +6,24 @@ import { Button, Heading, Notice, Page, styles, useUI } from '../components/ui';
 import { conflicts, EVENT_COLORS, isDate, localDateKey, upsertEvent, validateDraft } from '../domain/calendar';
 import type { EventDraft } from '../domain/calendar';
 import { isCalendarView } from '../domain/views';
+import { exampleEvents } from '../domain/examples';
 import type { TranslationKey } from '../i18n/translations';
 import { useApp } from '../state/AppProvider';
 
 export default function EventScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; date?: string; view?: string }>();
+  const params = useLocalSearchParams<{ id?: string; date?: string; view?: string; example?: string }>();
   const returnView = isCalendarView(params.view) ? params.view : 'day';
   const { data, update, busy } = useApp();
   const { t, colors } = useUI();
   const existing = data.events.find((event) => event.id === params.id);
   const [eventId] = useState(() => existing?.id ?? randomUUID());
-  const [draft, setDraft] = useState<EventDraft>(() => existing ?? { title: '', date: params.date && isDate(params.date) ? params.date : localDateKey(), start: '09:00', end: '10:00', location: '', color: EVENT_COLORS[0] });
+  const [draft, setDraft] = useState<EventDraft>(() => {
+    if (existing) return existing;
+    const date = params.date && isDate(params.date) ? params.date : localDateKey();
+    const template = params.example && /^example-[0-4]$/.test(params.example) ? exampleEvents(date, data.preferences.language).find((event) => event.id === params.example) : undefined;
+    return template ?? { title: '', date, start: '09:00', end: '10:00', location: '', color: EVENT_COLORS[0] };
+  });
   const [error, setError] = useState<TranslationKey | null>(null);
   const [confirmation, setConfirmation] = useState<'conflict' | 'delete' | null>(null);
   const actionInFlight = useRef(false);
@@ -73,7 +79,7 @@ export default function EventScreen() {
     </View>
     {field('location')}
     <Text style={[styles.label, { color: colors.ink }]}>{t('color')}</Text>
-    <View style={styles.row}>{EVENT_COLORS.map((color, index) => <Pressable key={color} disabled={busy || !!confirmation} accessibilityRole="radio" accessibilityLabel={t((['green', 'terracotta', 'violet', 'rose'] as const)[index])} accessibilityState={{ checked: draft.color === color }}
+    <View style={styles.row}>{(EVENT_COLORS.slice(0, 5).includes(draft.color as typeof EVENT_COLORS[number]) ? EVENT_COLORS.slice(0, 5) : [...EVENT_COLORS.slice(0, 5), draft.color]).map((color, index) => <Pressable key={color} disabled={busy || !!confirmation} accessibilityRole="radio" accessibilityLabel={t((['blue', 'orange', 'green', 'violet', 'yellow', 'currentColor'] as const)[index])} accessibilityState={{ checked: draft.color === color }}
       onPress={() => setDraft((current) => ({ ...current, color }))}
       style={{ minWidth: 58, minHeight: 58, borderRadius: 18, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: draft.color === color ? 3 : 0, borderColor: colors.ink }}>
       <Text style={{ fontSize: 24, color: '#FFFFFF' }}>{draft.color === color ? '✓' : ''}</Text>

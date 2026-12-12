@@ -6,7 +6,7 @@ Date : 12 décembre 2026. Branche : `codex/lifeflow-calendar`.
 
 - TypeScript strict : réussi.
 - Lint Expo : réussi.
-- Tests automatisés : 16 réussis, couvrant dates, années bissextiles, changements de jour en Europe/Paris, chevauchements, modification sans doublon, validation du stockage, erreurs de lecture/écriture, concurrence avec le chargement initial, semaines et grilles mensuelles.
+- Tests automatisés : 18 réussis, couvrant dates, années bissextiles, changements de jour en Europe/Paris, chevauchements, modification sans doublon, validation du stockage, erreurs de lecture/écriture, concurrence avec le chargement initial, semaines, grilles mensuelles, compatibilité des anciennes couleurs et exemples localisés.
 - Expo Doctor : 21 contrôles réussis sur 21.
 - Export des bundles Web, Android et iOS : réussi.
 
@@ -39,7 +39,20 @@ Essais réalisés sur l’export Web local, avec une fenêtre standard et un aff
 - Essai sur écran de 320 pixels de large et adaptation de la grille pour conserver les sept jours visibles avec le texte standard.
 - Tests des semaines à cheval sur deux années, des mois de quatre à six rangées et de février bissextile.
 
-## Contrôles restant à réaliser
+## Présentation inspirée de la référence
+
+- Inspection du fond sombre, de la carte découverte, du sélecteur de cinq jours, des cartes teintées et du bouton d’ajout flottant en 390 × 844 pixels.
+- Vérification de la présentation claire en anglais et de la grille mensuelle sur un écran de 320 pixels.
+- Ouverture d’un exemple dans un formulaire prérempli ; son enregistrement explicite crée un nouveau rendez-vous avec un identifiant propre.
+- Changement de couleur vers orange, enregistrement puis rechargement : rendez-vous et couleur conservés.
+- Affichage du rendez-vous dans les vues Mois et Semaine, puis suppression du rendez-vous de test.
+- Personnalisation temporaire du prénom et conservation après rechargement ; prénom de test ensuite retiré.
+- Ouverture et fermeture de la découverte scientifique ; lien vers la source NASA visible.
+- Le bouton flottant ouvre un formulaire vide à la date sélectionnée ; annuler conserve le calendrier.
+- La journée exemple est signalée dans l’interface et reste indépendante du stockage jusqu’à un enregistrement explicite.
+- Aucun message d’erreur ou d’avertissement observé dans la console pendant ces essais.
+
+## Contrôles natifs restant à réaliser
 
 - Exécution sur appareil Android et iPhone, y compris retour système et clavier.
 - Essais VoiceOver et TalkBack, texte agrandi et contrastes mesurés.

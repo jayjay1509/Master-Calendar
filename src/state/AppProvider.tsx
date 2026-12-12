@@ -30,7 +30,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     // No write is possible until a valid snapshot has been loaded.
     return <View style={styles.gate}>
       <Text style={styles.brand}>LifeFlow</Text>
-      {loading ? <><ActivityIndicator size="large" color="#216854" /><Text style={styles.copy}>{translate('fr', 'loading')}</Text></> : <>
+      {loading ? <><ActivityIndicator size="large" color="#E7D9BE" /><Text style={styles.copy}>{translate('fr', 'loading')}</Text></> : <>
         <Text accessibilityRole="header" style={styles.heading}>{translate('fr', 'loadError')}</Text>
         <Text style={styles.copy}>{translate('fr', 'loadErrorBody')}</Text>
         <Pressable accessibilityRole="button" onPress={() => { setLoading(true); setFailed(false); void load(); }} style={styles.retry}><Text style={styles.retryText}>{translate('fr', 'retry')}</Text></Pressable>
@@ -47,10 +47,10 @@ export function useApp() {
 }
 
 const styles = StyleSheet.create({
-  gate: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28, gap: 24, backgroundColor: '#F5F5EF' },
-  brand: { fontSize: 34, color: '#164C3E', fontWeight: '700' },
-  heading: { fontSize: 24, textAlign: 'center', color: '#172F28' },
-  copy: { fontSize: 18, lineHeight: 28, textAlign: 'center', color: '#435A50', maxWidth: 500 },
-  retry: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 24, borderRadius: 16, backgroundColor: '#216854' },
-  retryText: { fontSize: 18, color: '#FFFFFF', fontWeight: '600' },
+  gate: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28, gap: 24, backgroundColor: '#181B23' },
+  brand: { fontSize: 34, color: '#E7D9BE', fontWeight: '600' },
+  heading: { fontSize: 24, textAlign: 'center', color: '#F1EBDD' },
+  copy: { fontSize: 18, lineHeight: 28, textAlign: 'center', color: '#BABBC1', maxWidth: 500 },
+  retry: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 24, borderRadius: 16, backgroundColor: '#E7D9BE' },
+  retryText: { fontSize: 18, color: '#22242A', fontWeight: '600' },
 });
