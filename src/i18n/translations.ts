@@ -1,0 +1,48 @@
+import type { Language } from '../domain/calendar';
+
+const fr = {
+  tagline: 'Un peu d’espace pour votre journée.', home: 'Mon planning', settings: 'Paramètres', day: 'Jour', agenda: 'Agenda',
+  today: "Aujourd’hui", tomorrow: 'Demain', afterTomorrow: 'Après-demain', previous: 'Jour précédent', next: 'Jour suivant',
+  add: 'Ajouter un rendez-vous', newEvent: 'Nouveau rendez-vous', editEvent: 'Modifier le rendez-vous',
+  empty: 'Une journée à votre rythme', emptyBody: 'Aucun rendez-vous prévu. Ajoutez le premier quand vous le souhaitez.',
+  emptyAgenda: 'Votre agenda vous attend', emptyAgendaBody: 'Vos prochains rendez-vous apparaîtront ici.',
+  title: 'Titre', titlePlaceholder: 'Ex. Déjeuner en famille', date: 'Date', dateHint: 'AAAA-MM-JJ', start: 'Début', end: 'Fin',
+  timeHint: 'HH:mm, format 24 heures', location: 'Lieu (facultatif)', locationPlaceholder: 'Ex. Chez Sophie', color: 'Couleur',
+  save: 'Enregistrer', saving: 'Enregistrement…', cancel: 'Annuler', back: 'Retour', remove: 'Supprimer',
+  deleteQuestion: 'Supprimer ce rendez-vous ?', deleteBody: 'Cette action retire le rendez-vous de votre calendrier.',
+  conflictTitle: 'Des horaires se chevauchent', conflictBody: 'Un autre rendez-vous est prévu sur ce créneau. Vous pouvez tout de même enregistrer.',
+  confirmConflict: 'Enregistrer quand même', titleRequired: 'Ajoutez un titre au rendez-vous.',
+  invalidDate: 'Saisissez une date réelle au format AAAA-MM-JJ.', invalidTime: 'Saisissez les heures au format HH:mm (24 heures).',
+  invalidRange: 'La fin doit être après le début, le même jour.', saveError: 'Enregistrement impossible. Votre modification n’a pas été sauvegardée. Réessayez.',
+  loadError: 'Impossible de lire vos données', loadErrorBody: 'Les données enregistrées sont conservées. Réessayez pour les charger.', retry: 'Réessayer', loading: 'Ouverture de votre planning…',
+  appearance: 'Apparence', light: 'Clair', dark: 'Sombre', language: 'Langue', dateFormat: 'Format de date',
+  localTitle: 'Votre planning, sur cet appareil', localBody: 'Les rendez-vous sont enregistrés ici, sans compte ni synchronisation. Désinstaller l’application peut effacer vos données.',
+  chooseDate: 'Choisir une date', showDate: 'Afficher la date', eventMissing: 'Ce rendez-vous n’existe plus.',
+  personal: 'Personnel', optional: 'Facultatif', close: 'Fermer', dateDisplayHint: 'Format d’affichage des dates',
+  green: 'Vert', terracotta: 'Terre cuite', violet: 'Violet', rose: 'Rose', upcoming: 'À partir d’aujourd’hui',
+  localOnly: 'Enregistré sur cet appareil', overlap: 'Chevauchement',
+};
+const en: Record<keyof typeof fr, string> = {
+  tagline: 'A little space for your day.', home: 'My schedule', settings: 'Settings', day: 'Day', agenda: 'Agenda',
+  today: 'Today', tomorrow: 'Tomorrow', afterTomorrow: 'Day after tomorrow', previous: 'Previous day', next: 'Next day',
+  add: 'Add an event', newEvent: 'New event', editEvent: 'Edit event',
+  empty: 'A day at your own pace', emptyBody: 'Nothing planned yet. Add your first event whenever you like.',
+  emptyAgenda: 'Make room for your plans', emptyAgendaBody: 'Your upcoming events will appear here.',
+  title: 'Title', titlePlaceholder: 'E.g. Lunch with family', date: 'Date', dateHint: 'YYYY-MM-DD', start: 'Start', end: 'End',
+  timeHint: 'HH:mm, 24-hour time', location: 'Location (optional)', locationPlaceholder: 'E.g. At Sophie’s', color: 'Colour',
+  save: 'Save event', saving: 'Saving…', cancel: 'Cancel', back: 'Back', remove: 'Delete',
+  deleteQuestion: 'Delete this event?', deleteBody: 'This removes the event from your calendar.',
+  conflictTitle: 'These times overlap', conflictBody: 'Another event is planned during this time. You can still save this event.',
+  confirmConflict: 'Save anyway', titleRequired: 'Add a title for this event.',
+  invalidDate: 'Enter a real date in YYYY-MM-DD format.', invalidTime: 'Enter times in HH:mm format (24-hour time).',
+  invalidRange: 'The end must be after the start, on the same day.', saveError: 'Unable to save. Your change has not been saved. Please try again.',
+  loadError: 'Unable to read your data', loadErrorBody: 'Your stored data has been kept. Try loading it again.', retry: 'Try again', loading: 'Opening your schedule…',
+  appearance: 'Appearance', light: 'Light', dark: 'Dark', language: 'Language', dateFormat: 'Date format',
+  localTitle: 'Your schedule, on this device', localBody: 'Events are saved here, without an account or syncing. Uninstalling the app may erase your data.',
+  chooseDate: 'Choose a date', showDate: 'Show date', eventMissing: 'This event no longer exists.',
+  personal: 'Personal', optional: 'Optional', close: 'Close', dateDisplayHint: 'Date display format',
+  green: 'Green', terracotta: 'Terracotta', violet: 'Violet', rose: 'Rose', upcoming: 'From today onwards',
+  localOnly: 'Saved on this device', overlap: 'Overlapping event',
+};
+export type TranslationKey = keyof typeof fr;
+export const translate = (language: Language, key: TranslationKey): string => (language === 'fr' ? fr : en)[key];
